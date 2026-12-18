@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><title>R³ Bank</title>
+  <script>
+    (async () => {
+      const key = sessionStorage.rubyManager;
+      if (key) {
+        const r = await fetch("/patterns", { headers: { "X-Manager": key } });
+        if (r.ok && r.headers.get("X-Instructor") === "1") {
+          const html = await r.text();
+          document.open();
+          document.write(html);
+          document.close();
+          return;
+        }
+      }
+      location.replace("/#manager");
+    })();
+  </script>
+</html>

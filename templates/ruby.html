@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>R³ Bank • Ruby</title>
+    <link rel="icon" href="/static/ruby.svg" />
+    <link rel="stylesheet" href="/static/ruby.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <dialog id="pop"></dialog>
+    <div role="status" id="toast" hidden></div>
+    <script>
+      const liveMode = {{ live_mode | tojson }};
+      const people = {{ names | tojson }};
+    </script>
+    <script src="/static/ruby.js"></script>
+  </body>
+</html>

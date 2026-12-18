@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>R³ Bank — 12 паттернов</title>
+<link rel="icon" href="/static/ruby.svg">
+<script>
+try {
+  const s = localStorage.getItem("color-scheme");
+  if (s === "dark" || s === "light") document.documentElement.dataset.theme = s;
+} catch (e) {}
+</script>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0b1210);
+  --soft: light-dark(#f3f7f5, #121c19);
+  --card: light-dark(#ffffff, #15201d);
+  --ink: light-dark(#0f172a, #e8efec);
+  --muted: light-dark(#526077, #9fb0aa);
+  --line: light-dark(#dfe7e3, #24322e);
+  --em: #981338;
+  --em-deep: #810d2a;
+  --em-soft: light-dark(#f8eaf0, #46192c);
+  --c: #7c3aed;
+  --s: #2563eb;
+  --b: #b7791f;
+  --bad: #dc2626;
+  --warn: #d97706;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.55 "Plus Jakarta Sans",
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+a {
+  color: inherit;
+}
+code,
+.mono {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 max(16px, 4vw);
+}
+nav.top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+nav.top .wrap {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 60px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.brand img {
+  width: 28px;
+  height: 28px;
+}
+.links {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  margin-left: auto;
+  scrollbar-width: none;
+}
+.links a {
+  flex: none;
+  padding: 8px 11px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.links a:hover {
+  background: var(--soft);
+  color: var(--ink);
+}
+.open-bank {
+  flex: none;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--em);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14px;
+}
+.band {
+  padding-block: clamp(36px, 5vw, 72px);
+}
+.hero {
+  background: var(--em-deep);
+  color: #ecfdf5;
+}
+.hero h1 {
+  font-size: clamp(34px, 5vw, 52px);
+  line-height: 1.05;
+  margin: 0 0 14px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.hero p.lead {
+  max-width: 760px;
+  font-size: 17px;
+  color: #bfe9d8;
+  margin: 0 0 26px;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 0 0 30px;
+  padding: 0;
+  list-style: none;
+}
+.facts li {
+  font-size: 14px;
+  color: #a7dcc7;
+}
+.facts b {
+  display: block;
+  font-size: 28px;
+  color: #fff;
+  line-height: 1.1;
+}
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.scen {
+  display: grid;
+  gap: 8px;
+}
+.scen button {
+  all: unset;
+  cursor: pointer;
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #0b3d30;
+  border: 1px solid #1b5c49;
+  min-height: 44px;
+}
+.scen button b {
+  font-size: 15px;
+  color: #fff;
+}
+.scen button span {
+  font-size: 13px;
+  color: #9fd4bf;
+}
+.scen button:hover {
+  border-color: #34d399;
+}
+.scen button[aria-pressed="true"] {
+  background: #10b981;
+  border-color: #10b981;
+}
+.scen button[aria-pressed="true"] span {
+  color: #05392b;
+}
+.scen button[aria-pressed="true"] b {
+  color: #022c22;
+}
+.scen button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.scen button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.board {
+  background: #f8fbfa;
+  color: #0f172a;
+  border-radius: 16px;
+  padding: 18px;
+  display: grid;
+  gap: 14px;
+}
+.pipe {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.grp {
+  border-radius: 12px;
+  padding: 10px;
+  background: #eef4f1;
+  display: grid;
+  gap: 7px;
+  align-content: start;
+}
+.grp h3 {
+  margin: 0 0 2px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #065f46;
+}
+.grp h3 small {
+  display: block;
+  font-weight: 600;
+  color: #5b6b66;
+  font-size: 12px;
+}
+.node {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #fff;
+  border: 1.5px dashed #c9d6d0;
+  font-weight: 700;
+  font-size: 14px;
+  color: #8a9a94;
+  transition: all 0.25s;
+}
+.node i {
+  font-style: normal;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e5ece9;
+  color: #7b8a85;
+  font-size: 12px;
+}
+.node.on {
+  border-style: solid;
+  color: #0f172a;
+}
+.node.on.cat-c {
+  border-color: var(--c);
+  background: #f5f0ff;
+}
+.node.on.cat-c i {
+  background: var(--c);
+  color: #fff;
+}
+.node.on.cat-s {
+  border-color: var(--s);
+  background: #eef4ff;
+}
+.node.on.cat-s i {
+  background: var(--s);
+  color: #fff;
+}
+.node.on.cat-b {
+  border-color: var(--b);
+  background: #fdf6e3;
+}
+.node.on.cat-b i {
+  background: var(--b);
+  color: #fff;
+}
+.node.bad {
+  border-color: var(--bad) !important;
+  background: #fee2e2 !important;
+}
+.result {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid #dfe7e3;
+  font-size: 14px;
+}
+.result .st {
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f8eaf0;
+  color: #047857;
+}
+.result .st.bad {
+  background: #fee2e2;
+  color: var(--bad);
+}
+.result .st.warn {
+  background: #fef3c7;
+  color: #b45309;
+}
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+  max-height: 330px;
+  overflow: auto;
+}
+.log li {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #fff;
+  border-left: 3px solid var(--b);
+  font-size: 13px;
+}
+.log li.cat-c {
+  border-left-color: var(--c);
+}
+.log li.cat-s {
+  border-left-color: var(--s);
+}
+.log li.bad {
+  background: #fff1f1;
+}
+.log li b {
+  font-size: 12.5px;
+}
+.log li span {
+  color: #334155;
+}
+.hint {
+  font-size: 13px;
+  color: #a7dcc7;
+  margin: 12px 0 0;
+}
+h2 {
+  font-size: clamp(28px, 3.6vw, 40px);
+  line-height: 1.08;
+  margin: 0 0 10px;
+  letter-spacing: -0.015em;
+}
+.sub {
+  color: var(--muted);
+  max-width: 760px;
+  margin: 0 0 28px;
+}
+.speaker {
+  margin-top: 34px;
+}
+.speaker > h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 21px;
+  margin: 0 0 14px;
+}
+.speaker > h3 small {
+  font-size: 15px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 1100px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.card header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.card header i {
+  font-style: normal;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 800;
+  font-size: 14px;
+  flex: none;
+}
+.card h4 {
+  margin: 0;
+  font-size: 18px;
+}
+.tag {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.cat-c .tag {
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  color: var(--c);
+}
+.cat-c header i {
+  background: var(--c);
+}
+.cat-s .tag {
+  background: color-mix(in srgb, var(--s) 14%, transparent);
+  color: var(--s);
+}
+.cat-s header i {
+  background: var(--s);
+}
+.cat-b .tag {
+  background: color-mix(in srgb, var(--b) 14%, transparent);
+  color: var(--b);
+}
+.cat-b header i {
+  background: var(--b);
+}
+.card p {
+  margin: 0;
+  font-size: 14.5px;
+}
+.card .lbl {
+  font-weight: 700;
+  color: var(--muted);
+  font-size: 12.5px;
+  display: block;
+}
+.card .img {
+  font-weight: 800;
+  color: var(--em);
+}
+.card .next {
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+  font-size: 14px;
+}
+.card code {
+  color: var(--muted);
+}
+.uml {
+  background: var(--soft);
+}
+.umlbox {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  padding: 8px;
+}
+.umlbox img {
+  display: block;
+  width: 100%;
+  min-width: 1100px;
+  height: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14.5px;
+}
+th,
+td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+th {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 700;
+}
+td:first-child {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tests {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+.test {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: var(--card);
+}
+.test b {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.test b::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--em);
+  flex: none;
+}
+.test p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+pre {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  font-size: 13.5px;
+}
+footer {
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (max-width: 860px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .scen {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .pipe {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .log li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .links {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  table {
+    font-size: 13px;
+  }
+  .stack thead {
+    display: none;
+  }
+  .stack tr {
+    display: grid;
+    padding-block: 10px;
+  }
+  .stack td {
+    display: flow-root;
+    border: 0;
+    padding: 3px 0;
+    padding-inline-start: 8em;
+    text-align: start;
+    white-space: normal;
+  }
+  .stack td::before {
+    content: attr(data-l);
+    float: inline-start;
+    width: 7.5em;
+    margin-inline-start: -8em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .node {
+    transition: none;
+  }
+}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <a class="brand" href="/"><img src="/static/ruby.svg" alt="">R³ Bank</a>
+  <div class="links"><a href="#demo">Демонстрация</a><a href="#patterns">12 паттернов</a><a href="#uml">UML</a><a href="#compare">Сравнение</a><a href="#tests">Тесты</a></div>
+  <a class="open-bank" href="/">Открыть банк</a>
+</div></nav>
+
+<section class="band hero" id="demo"><div class="wrap">
+  <h1>Один перевод — двенадцать паттернов</h1>
+  <p class="lead">R³ Bank — онлайн-банк с антифрод-системой (тема №23 УМКД «Online Banking and Fraud Detection System»). Выберите сценарий: сервер проведёт настоящую операцию в песочнице, а схема ниже покажет, какие паттерны сработали и в каком порядке.</p>
+  <ul class="facts">
+    <li><b>12</b>паттернов GoF</li><li><b>3 + 4 + 5</b>порождающих · структурных · поведенческих</li>
+    <li><b>10</b>правил антифрода</li><li><b>6</b>сценариев для демонстрации</li>
+  </ul>
+  <div class="stage">
+    <div class="scen" id="scen" role="group" aria-label="Сценарии"></div>
+    <div class="board">
+      <div class="pipe" id="pipe"></div>
+      <div class="result" id="result"><span>Сценарий ещё не запускался. Каждый запуск создаёт новых демо-клиентов, поэтому результаты не мешают друг другу.</span></div>
+      <ol class="log" id="log" aria-live="polite"></ol>
+    </div>
+  </div>
+  <p class="hint">Откройте инспектор на этой странице, выбрав сценарий для демонстрации.</p>
+</div></section>
+
+<section class="band" id="patterns"><div class="wrap">
+  <h2>Кто за что отвечает</h2>
+  <p class="sub">Паттерны идут в порядке обработки перевода. Каждый получает результат предыдущего и передаёт свой следующему — поэтому их удобно рассказывать по цепочке, по четыре на спикера.</p>
+  {% for sid, sp in speakers.items() %}
+  <div class="speaker">
+    <h3>Спикер {{ sid }} · {{ sp.title }} <small>{{ sp.subtitle }}</small></h3>
+    <div class="cards">
+      {% for p in catalog if p.speaker == sid %}
+      {% set cls = {'Порождающий':'cat-c','Структурный':'cat-s','Поведенческий':'cat-b'}[p.category] %}
+      <article class="card {{ cls }}" id="p{{ p.order }}">
+        <header><i>{{ p.order }}</i><h4>{{ p.name }}</h4><span class="tag">{{ p.category }}</span></header>
+        <p><span class="img">Образ: {{ p.image }}</span></p>
+        <p><span class="lbl">Проблема</span>{{ p.problem }}</p>
+        <p><span class="lbl">Решение</span>{{ p.solution }}</p>
+        <p><span class="lbl">Классы</span><code>{{ p.classes }}</code></p>
+        <p><span class="lbl">Файл</span><code>{{ p.file }}</code></p>
+        <p class="next">→ {{ p.link }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div></section>
+
+<section class="band uml" id="uml"><div class="wrap">
+  <h2>UML-диаграмма классов</h2>
+  <p class="sub">Шесть фрагментов показывают классы 12 паттернов. REVIEW начинается с 30 баллов, HOLD с 60, BLOCK с 80. <a href="/static/uml.svg" target="_blank" rel="noopener">Открыть в полном размере</a>.</p>
+  <div class="umlbox"><img src="/static/uml.svg" alt="UML-диаграмма классов 12 паттернов R³ Bank"></div>
+</div></section>
+
+<section class="band" id="compare"><div class="wrap">
+  <h2>Почему именно этот паттерн</h2>
+  <p class="sub">Для каждого места в системе рассматривалась альтернатива. Ниже — что выбрали, чем могли заменить и почему не стали.</p>
+  <table class="stack">
+    <thead><tr><th>Паттерн</th><th>Альтернатива</th><th>Почему не альтернатива</th></tr></thead>
+    <tbody id="cmp"></tbody>
+  </table>
+</div></section>
+
+<section class="band uml" id="tests"><div class="wrap">
+  <h2>Проверено тестами</h2>
+  <p class="sub">Сценарии S1–S7 проверяют поведение банка. Команда python run_tests.py запускает весь набор тестов, включая лимиты покупок и уникальность телефонов.</p>
+  <div class="tests" id="tst"></div>
+  <pre><code>python run_tests.py</code></pre>
+</div></section>
+
+<footer class="band"><div class="wrap">R³ Bank · учебный проект по дисциплине SFT6212 Design Patterns. Все деньги и банки демонстрационные.</div></footer>
+
+<script>
+{
+  const CAT = { Порождающий: "c", Структурный: "s", Поведенческий: "b" };
+  const P = {{ catalog | tojson }};
+  const SP = {{ speakers | tojson }};
+  const esc = (v) =>
+    String(v ?? "").replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[c],
+    );
+  const catOf = (n) => CAT[(P.find((p) => p.name === n) || {}).category] || "b";
+
+  document.getElementById("pipe").innerHTML = Object.entries(SP)
+    .map(
+      ([id, s]) => `
+  <div class="grp"><h3>Спикер ${id} · ${esc(s.title)}<small>${esc(s.subtitle)}</small></h3>
+  ${s.patterns
+    .map((n) => {
+      const p = P.find((x) => x.name === n);
+      return `<div class="node cat-${catOf(n)}" data-p="${esc(n)}"><i>${p.order}</i>${esc(n)}</div>`;
+    })
+    .join("")}</div>`,
+    )
+    .join("");
+
+  const CMP = [
+    [
+      "Singleton",
+      "Глобальные переменные модуля",
+      "Нет контроля создания и ленивой инициализации; в тестах нельзя сбросить состояние.",
+    ],
+    [
+      "Facade",
+      "Mediator",
+      "Подсистемам не нужно общаться друг с другом — нужен один упрощённый вход для контроллера.",
+    ],
+    [
+      "Proxy",
+      "Decorator",
+      "Задача — контроль доступа к тому же объекту, а не добавление новых функций.",
+    ],
+    [
+      "Builder",
+      "Конструктор с 12 параметрами",
+      "Нечитаемые вызовы и «полусобранные» объекты без единой точки проверки.",
+    ],
+    [
+      "Strategy",
+      "if/elif по типу перевода",
+      "Каждый новый тариф менял бы код маршрута, нарушая принцип открытости/закрытости.",
+    ],
+    [
+      "Chain of Responsibility",
+      "Один метод с правилами",
+      "Правила нельзя переставлять, отключать и тестировать по одному.",
+    ],
+    [
+      "State",
+      "Строковый статус + if",
+      "Запрещённые переходы легко пропустить; логика статусов размазана по коду.",
+    ],
+    [
+      "Command",
+      "Прямой вызов + Memento",
+      "Memento хранит снимки состояния, а для денег нужна компенсирующая операция и журнал.",
+    ],
+    [
+      "Adapter",
+      "Переписать код под каждый банк",
+      "Внешние API менять нельзя, а Command должен работать с любым банком одинаково.",
+    ],
+    [
+      "Observer",
+      "Прямые вызовы уведомлений",
+      "Публикатор зависел бы от всех получателей; новая реакция требовала бы правки каждой денежной операции.",
+    ],
+    [
+      "Factory Method",
+      "Abstract Factory",
+      "Создаётся один продукт — канал, а не семейство связанных объектов.",
+    ],
+    [
+      "Decorator",
+      "Наследование",
+      "4 канала × 3 опции дали бы десятки подклассов вместо трёх обёрток.",
+    ],
+  ];
+  document.getElementById("cmp").innerHTML = CMP.map(
+    (r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`,
+  ).join("");
+
+  const TESTS = [
+    [
+      "S1. Регистрация, вход, кабинет, выход",
+      "Приветствие приходит через Observer → Factory Method; без токена /api/me отвечает 401.",
+    ],
+    [
+      "S2. Перевод клиенту R3 с OTP",
+      "Балансы обоих клиентов, запись в журнал аудита, в трассе 11 паттернов.",
+    ],
+    [
+      "S3. Мошеннический сценарий",
+      "3 быстрых перевода + 35 000 ₸ новому получателю → риск ≥80, БЛОК, деньги не списаны.",
+    ],
+    [
+      "S4. Перевод в другой банк",
+      "Adapter Alatau, тариф «мгновенно» 150 ₸; отказ Steppe Bank → полный откат.",
+    ],
+    [
+      "S5. Отмена перевода",
+      "Command.undo(), State COMPLETED → REVERSED; повторная отмена — 409.",
+    ],
+    [
+      "S6. Заморозка и PIN",
+      "Proxy: перевод с замороженной карты — 403; без PIN реквизиты скрыты; после 3 ошибок следующая попытка — 423.",
+    ],
+    [
+      "S7. Канал уведомлений",
+      "Выбор SMS → SmsChannel; Decorator маскирует IBAN в тексте.",
+    ],
+  ];
+  document.getElementById("tst").innerHTML = TESTS.map(
+    ([t, d]) => `<div class="test"><b>${esc(t)}</b><p>${esc(d)}</p></div>`,
+  ).join("");
+
+  // ------------------------------------------------------------------ live scenarios
+  const API = "/api";
+  async function call(path, body, token) {
+    const res = await fetch(API + path, {
+      method: body ? "POST" : "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Manager": sessionStorage.rubyManager,
+        "X-Teaching": "1",
+        ...(token ? { Authorization: "Bearer " + token } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, code: res.status, data };
+  }
+  async function client(prefix, deposit) {
+    const name = prefix + Math.random().toString(36).slice(2, 7);
+    const r = await call("/register", {
+      username: name,
+      email: name + "@demo.kz",
+      phone:
+        "+77" +
+        String(
+          crypto.getRandomValues(new Uint32Array(1))[0] % 1000000000,
+        ).padStart(9, "0"),
+      password: "DemoPass#2026",
+    });
+    if (!r.ok) throw new Error(r.data.msg || "регистрация не удалась");
+    const token = r.data.access_token;
+    if (deposit) await call("/deposit", { amount: deposit }, token);
+    return { name, token };
+  }
+  async function pay(from, to, amount) {
+    const o = await call("/request_pay_otp", { to, amount }, from.token);
+    if (!o.ok) return o;
+    return call(
+      "/confirm_pay",
+      { to, amount, otp: o.data.demo_otp, pin: "1234" },
+      from.token,
+    );
+  }
+  async function balance(c) {
+    return (await call("/me", null, c.token)).data.data.wallet_balance;
+  }
+
+  const SCEN = [
+    {
+      t: "Обычный перевод",
+      d: "2 500 ₸ клиенту R3 с PIN и OTP",
+      run: async () => {
+        const a = await client("demo", 20000),
+          b = await client("rcpt");
+        return { r: await pay(a, b.name, "2500"), a };
+      },
+    },
+    {
+      t: "Мошеннический сценарий",
+      d: "3 перевода подряд, затем 35 000 ₸ новому получателю",
+      run: async () => {
+        const a = await client("demo", 49000),
+          b = await client("rcpt"),
+          c = await client("rcpt");
+        for (let i = 0; i < 3; i++) await pay(a, b.name, "100");
+        return { r: await pay(a, c.name, "35000"), a };
+      },
+    },
+    {
+      t: "В другой банк",
+      d: "10 000 ₸ в Alatau Bank, мгновенно — 1 %",
+      run: async () => {
+        const a = await client("demo", 20000);
+        return {
+          r: await call(
+            "/interbank/transfer",
+            {
+              bank: "ALATAU",
+              iban: "KZ12 3456 7890 1234 5678",
+              holder: "Айгерим С.",
+              amount: "10000",
+              speed: "instant",
+              pin: "1234",
+            },
+            a.token,
+          ),
+          a,
+        };
+      },
+    },
+    {
+      t: "Отказ чужого банка",
+      d: "Steppe Bank отклоняет IBAN …0000 — откат",
+      run: async () => {
+        const a = await client("demo", 20000);
+        return {
+          r: await call(
+            "/interbank/transfer",
+            {
+              bank: "STEPPE",
+              iban: "KZ12 3456 7890 1234 0000",
+              holder: "Тест",
+              amount: "5000",
+              speed: "standard",
+              pin: "1234",
+            },
+            a.token,
+          ),
+          a,
+        };
+      },
+    },
+    {
+      t: "Отмена перевода",
+      d: "перевод 3 000 ₸ и undo() в течение 10 минут",
+      run: async () => {
+        const a = await client("demo", 20000),
+          b = await client("rcpt");
+        const p = await pay(a, b.name, "3000");
+        return {
+          r: await call(`/transactions/${p.data.txn_id}/reverse`, {}, a.token),
+          a,
+        };
+      },
+    },
+    {
+      t: "Замороженная карта",
+      d: "Proxy не пускает к деньгам",
+      run: async () => {
+        const a = await client("demo", 5000),
+          b = await client("rcpt");
+        await call("/card/freeze", {}, a.token);
+        return {
+          r: await call(
+            "/request_pay_otp",
+            { to: b.name, amount: "100" },
+            a.token,
+          ),
+          a,
+        };
+      },
+    },
+  ];
+  const box = document.getElementById("scen");
+  box.innerHTML = SCEN.map(
+    (s, i) =>
+      `<button type="button" id="sc${i}" aria-pressed="false"><b>${esc(s.t)}</b><span>${esc(s.d)}</span></button>`,
+  ).join("");
+
+  const sleep = (ms) =>
+    new Promise((r) =>
+      setTimeout(
+        r,
+        matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : ms,
+      ),
+    );
+  async function play(trace) {
+    const nodes = [...document.querySelectorAll(".node")];
+    nodes.forEach((n) => n.classList.remove("on", "bad"));
+    const log = document.getElementById("log");
+    log.innerHTML = "";
+    for (const s of trace) {
+      const bad = /ОТКАЗ|СТОП|→ BLOCK(ED)?$|отклон/i.test(s.detail);
+      const n = nodes.find((x) => x.dataset.p === s.pattern);
+      if (n) {
+        n.classList.add("on");
+        if (bad) n.classList.add("bad");
+      }
+      log.insertAdjacentHTML(
+        "beforeend",
+        `<li class="cat-${catOf(s.pattern)} ${bad ? "bad" : ""}"><b>${esc(s.pattern)}</b><span>${esc(s.detail)}</span></li>`,
+      );
+      log.scrollTop = log.scrollHeight;
+      await sleep(110);
+    }
+  }
+  box.addEventListener("click", async (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const s = SCEN[+btn.id.slice(2)];
+    box.querySelectorAll("button").forEach((b) => {
+      b.disabled = true;
+      b.setAttribute("aria-pressed", String(b === btn));
+    });
+    const out = document.getElementById("result");
+    out.innerHTML = "<span>Создаём демо-клиентов и проводим операцию…</span>";
+    try {
+      const { r, a } = await s.run();
+      const status = r.data.op_status || (r.ok ? "OK" : "ОТКАЗ");
+      const cls = r.ok ? (status === "FLAGGED" ? "warn" : "") : "bad";
+      const used = new Set((r.data.trace || []).map((x) => x.pattern)).size;
+      out.innerHTML = `<span class="st ${cls}">${esc(status)} · HTTP ${r.code}</span><span>${esc(r.data.msg)}</span>
+      <span>Паттернов: <b>${used}</b> из 12</span><span>Баланс отправителя: <b>${esc((await balance(a)).toLocaleString("ru-RU"))} ₸</b></span>`;
+      await play(r.data.trace || []);
+    } catch (err) {
+      out.innerHTML = `<span class="st bad">Ошибка</span><span>${esc(err.message)}</span>`;
+    } finally {
+      box.querySelectorAll("button").forEach((b) => (b.disabled = false));
+    }
+  });
+}
+</script>
+</body>
+</html>

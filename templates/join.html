@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>R³ · Live</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font: 16px/1.45 system-ui;
+        color: #301923;
+        background: #f6f3f1;
+        margin: 0;
+        padding: 6vh 16px;
+      }
+      section {
+        max-width: 440px;
+        margin: auto;
+        border-radius: 26px;
+        background: white;
+        padding: 26px;
+      }
+      h1 {
+        color: #841336;
+        font: bold 32px Georgia;
+        margin: 0 0 24px;
+      }
+      h2 {
+        font-size: 22px;
+      }
+      input,
+      select,
+      button {
+        width: 100%;
+        padding: 15px;
+        font-size: 16px;
+        border-radius: 12px;
+        border: 1px solid #dbcdd0;
+        background: #fff;
+        color: #231922;
+        margin: 6px 0 18px;
+      }
+      input {
+        letter-spacing: 0.35em;
+        font-size: 22px;
+      }
+      button {
+        background: #841336;
+        color: white;
+      }
+      p,
+      small {
+        color: #765962;
+      }
+      b {
+        color: #991236;
+      }
+    </style>
+  </head>
+  <body>
+    {% if token %}
+    <script>
+      sessionStorage.removeItem("rubyManager");
+      sessionStorage.setItem("rubyToken", {{ token | tojson }});
+      location.replace("/");
+    </script>
+    {% else %}
+    <section>
+      <h1>R³ BANK · Live</h1>
+      <h2>Вход в демобанк</h2>
+      <p>Выберите участника и введите шесть цифр из строки <b>R3 LIVE</b> рядом с его логином в терминале.</p>
+      <form method="post">
+        <label>Участник
+          <select name="name">
+            {% for username, display in names.items() %}
+            <option value="{{ username }}" {% if username == selected %}selected{% endif %}>
+              {{ display }} · {{ username }}
+            </option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Одноразовый код
+          <input name="key" inputmode="numeric" autocomplete="one-time-code"
+                 maxlength="6" pattern="[0-9]{6}" required />
+        </label>
+        {% if error %}<p role="alert"><b>{{ error }}</b></p>{% endif %}
+        <button>Войти</button>
+      </form>
+      <small>Учебная версия · После входа код меняется. Используйте только свою закрытую сеть.</small>
+    </section>
+    {% endif %}
+  </body>
+</html>
